@@ -1,4 +1,4 @@
-## Jacob Bell tutorial 3 class is done with stata, but i am also doing in r
+## Jacob Bell tutorial 4 class is done with stata, but i am also doing in r
 
 library('tidyverse')
 library('wooldridge')
@@ -7,6 +7,7 @@ library('zoo')
 library('lmtest')
 library('car')
 library('marginaleffects')
+library('estimatr')
 
 data(hprice1)
 
@@ -32,5 +33,31 @@ sqft_150
 # (b) Write β2 in terms of θ_1 and β1 and plug this into the log(price)
 # equation and obtain a standard error for ˆθ_1 and use it to construct a 95% confidence interval for θ_1.
 
-hist(hprice1$price, breaks = 100, freq = FALSE)
-hist(hprice1$lprice, breaks = 100, freq = FALSE)
+hprice1$sqrft150 <- hprice1$sqrft - 150 * hprice1$bdrms
+
+model2_log <- lm(lprice ~ sqrft150 + bdrms, hprice1)
+
+summary(model2_log)
+
+# std.err =  0.0267675
+# We are 95% cofident that each additional unit of sqrft150 will increase house price by between 3.26% and 13.90%
+
+# (c) Suppose you are worried about heteroskedasticity in model (1) and indeed the homoskedasticity assumption does not hold.
+# What does this mean for the usual standard errors reported in Stata?
+
+# If the model is heteroskedastic then the estimators are biased make the standard t-tests f-tests and confidence intervals unreliable for hypothesis testings
+# (need to add robust estimators to the regresssion)
+
+# (d) Obtain the heteroskedasticity-robust standard errors for equation (1). Discuss any important differences with the usual standard errors.
+
+rmodel <- lm_robust(price ~ sqrft + bdrms, hprice1, se_type = "HC1")
+
+summary(rmodel)
+
+# (e) Using the estimated model with heteroskedasticity-robust standard errors estimated in part (d), discuss the statistical significance of the estimates βˆ1 and βˆ2
+
+# (f) Repeat part d) for equation (2). What does this example suggest about heteroskedasticity and the transformation used for the dependent variable?
+
+rmodel_log <- lm_robust(lprice ~ sqrft + bdrms, hprice1, se_type = "HC1")
+
+summary(rmodel_log)
